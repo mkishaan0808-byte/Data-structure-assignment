@@ -1,0 +1,68 @@
+#include <iostream>
+#include <queue>
+#include <string>
+using namespace std;
+
+struct Candidate {
+    int id;
+    string name;
+    int score;
+    Candidate *left, *right;
+    Candidate(int i, string n, int s) : id(i), name(n), score(s), left(nullptr), right(nullptr) {}
+};
+
+Candidate* insertCandidate(Candidate* root, int id, string name, int score) {
+    if (!root) return new Candidate(id, name, score);
+    if (id < root->id) root->left = insertCandidate(root->left, id, name, score);
+    else if (id > root->id) root->right = insertCandidate(root->right, id, name, score);
+    else { root->name = name; root->score = score; } // Update if ID exists
+    return root;
+}
+
+Candidate* searchCandidate(Candidate* root, int id) {
+    if (!root || root->id == id) return root;
+    return (id < root->id) ? searchCandidate(root->left, id) : searchCandidate(root->right, id);
+}
+
+void inorder(Candidate* root) {
+    if (!root) return;
+    inorder(root->left);
+    cout << "[" << root->id << ": " << root->name << " (Score: " << root->score << ")] ";
+    inorder(root->right);
+}
+
+void preorder(Candidate* root) {
+    if (!root) return;
+    cout << root->id << " "; preorder(root->left); preorder(root->right);
+}
+
+void levelOrder(Candidate* root) {
+    if (!root) return;
+    queue<Candidate*> q; q.push(root);
+    while (!q.empty()) {
+        Candidate* c = q.front(); q.pop();
+        cout << c->id << " ";
+        if (c->left) q.push(c->left);
+        if (c->right) q.push(c->right);
+    }
+}
+
+int main() {
+    Candidate* root = nullptr;
+    root = insertCandidate(root, 102, "Alice", 88);
+    root = insertCandidate(root, 101, "Bob", 95);
+    root = insertCandidate(root, 105, "Charlie", 82);
+
+    cout << "Inorder Report: "; inorder(root); cout << "\n";
+    cout << "Preorder IDs: "; preorder(root); cout << "\n";
+    cout << "Level-order IDs: "; levelOrder(root); cout << "\n";
+
+    // Binary Heap for ranking by skill + interview score
+    priority_queue<pair<int, string>> rankingHeap;
+    rankingHeap.push({88, "ansh"});
+    rankingHeap.push({95, "om"});
+    rankingHeap.push({82, "rahul"});
+
+    cout << "Top Ranked Candidate: " << rankingHeap.top().second << " (Score: " << rankingHeap.top().first << ")\n";
+    return 0;
+}
