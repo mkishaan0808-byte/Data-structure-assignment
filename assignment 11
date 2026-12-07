@@ -1,0 +1,66 @@
+#include <iostream>
+#include <queue>
+#include <string>
+using namespace std;
+
+struct Product {
+    int id;
+    string name;
+    int qty;
+    Product *left, *right;
+    Product(int i, string n, int q) : id(i), name(n), qty(q), left(nullptr), right(nullptr) {}
+};
+
+Product* insertProduct(Product* root, int id, string name, int qty) {
+    if (!root) return new Product(id, name, qty);
+    if (id < root->id) root->left = insertProduct(root->left, id, name, qty);
+    else if (id > root->id) root->right = insertProduct(root->right, id, name, qty);
+    return root;
+}
+
+void inorder(Product* root) {
+    if (!root) return;
+    inorder(root->left); cout << root->id << "(" << root->name << ") "; inorder(root->right);
+}
+
+void preorder(Product* root) {
+    if (!root) return;
+    cout << root->id << " "; preorder(root->left); preorder(root->right);
+}
+
+void postorder(Product* root) {
+    if (!root) return;
+    postorder(root->left); postorder(root->right); cout << root->id << " ";
+}
+
+void levelOrder(Product* root) {
+    if (!root) return;
+    queue<Product*> q; q.push(root);
+    while (!q.empty()) {
+        Product* p = q.front(); q.pop();
+        cout << p->id << " ";
+        if (p->left) q.push(p->left);
+        if (p->right) q.push(p->right);
+    }
+}
+
+int main() {
+    Product* root = nullptr;
+    root = insertProduct(root, 50, "Laptop", 12);
+    root = insertProduct(root, 30, "Mouse", 5);
+    root = insertProduct(root, 70, "Keyboard", 20);
+
+    cout << "Inorder: "; inorder(root); cout << "\n";
+    cout << "Preorder: "; preorder(root); cout << "\n";
+    cout << "Postorder: "; postorder(root); cout << "\n";
+    cout << "Level-order: "; levelOrder(root); cout << "\n";
+
+    // Binary Heap for urgent restocking (Higher urgency value = more urgent)
+    priority_queue<pair<int, string>> restockHeap;
+    restockHeap.push({9, "Mouse (Low Stock)"});
+    restockHeap.push({4, "Laptop"});
+    restockHeap.push({2, "Keyboard"});
+
+    cout << "Most Urgent Restock: " << restockHeap.top().second << "\n";
+    return 0;
+}
