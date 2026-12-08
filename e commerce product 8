@@ -1,0 +1,186 @@
+#include <iostream>
+using namespace std;
+
+struct Product
+{
+    int id, quantity;
+    string name;
+    float price;
+    Product* next;
+};
+
+Product* hashTable[10] = {NULL};
+
+int hashFunction(int id)
+{
+    return id % 10;
+}
+
+void addProduct()
+{
+    Product* p = new Product;
+
+    cout << "Enter Product ID: ";
+    cin >> p->id;
+
+    cout << "Enter Product Name: ";
+    cin >> p->name;
+
+    cout << "Enter Price: ";
+    cin >> p->price;
+
+    cout << "Enter Quantity: ";
+    cin >> p->quantity;
+
+    int index = hashFunction(p->id);
+
+    p->next = hashTable[index];
+    hashTable[index] = p;
+
+    cout << "Product Added Successfully!\n";
+}
+
+void searchProduct()
+{
+    int id;
+
+    cout << "Enter Product ID: ";
+    cin >> id;
+
+    int index = hashFunction(id);
+
+    Product* temp = hashTable[index];
+
+    while(temp != NULL)
+    {
+        if(temp->id == id)
+        {
+            cout << "Name: " << temp->name << endl;
+            cout << "Price: " << temp->price << endl;
+            cout << "Quantity: " << temp->quantity << endl;
+            return;
+        }
+
+        temp = temp->next;
+    }
+
+    cout << "Product Not Found!\n";
+}
+
+void updateProduct()
+{
+    int id;
+
+    cout << "Enter Product ID: ";
+    cin >> id;
+
+    int index = hashFunction(id);
+
+    Product* temp = hashTable[index];
+
+    while(temp != NULL)
+    {
+        if(temp->id == id)
+        {
+            cout << "Enter New Name: ";
+            cin >> temp->name;
+
+            cout << "Enter New Price: ";
+            cin >> temp->price;
+
+            cout << "Enter New Quantity: ";
+            cin >> temp->quantity;
+
+            cout << "Product Updated!\n";
+            return;
+        }
+
+        temp = temp->next;
+    }
+
+    cout << "Product Not Found!\n";
+}
+
+void removeProduct()
+{
+    int id;
+
+    cout << "Enter Product ID: ";
+    cin >> id;
+
+    int index = hashFunction(id);
+
+    Product* temp = hashTable[index];
+    Product* prev = NULL;
+
+    while(temp != NULL)
+    {
+        if(temp->id == id)
+        {
+            if(prev == NULL)
+                hashTable[index] = temp->next;
+            else
+                prev->next = temp->next;
+
+            delete temp;
+
+            cout << "Product Removed!\n";
+            return;
+        }
+
+        prev = temp;
+        temp = temp->next;
+    }
+
+    cout << "Product Not Found!\n";
+}
+
+void displayProducts()
+{
+    for(int i = 0; i < 10; i++)
+    {
+        Product* temp = hashTable[i];
+
+        while(temp != NULL)
+        {
+            cout << "\nID: " << temp->id;
+            cout << "\nName: " << temp->name;
+            cout << "\nPrice: " << temp->price;
+            cout << "\nQuantity: " << temp->quantity << endl;
+
+            temp = temp->next;
+        }
+    }
+}
+
+int main()
+{
+    int choice;
+
+    do
+    {
+        cout << "\n1.Add Product";
+        cout << "\n2.Update Product";
+        cout << "\n3.Remove Product";
+        cout << "\n4.Display Products";
+        cout << "\n5.Search Product";
+        cout << "\n0.Exit";
+
+        cout << "\nEnter Choice: ";
+        cin >> choice;
+
+        switch(choice)
+        {
+            case 1: addProduct(); break;
+            case 2: updateProduct(); break;
+            case 3: removeProduct(); break;
+            case 4: displayProducts(); break;
+            case 5: searchProduct(); break;
+            case 0: cout << "Exiting..."; break;
+            default: cout << "Invalid Choice!";
+        }
+
+    }while(choice != 0);
+
+    return 0;
+}
